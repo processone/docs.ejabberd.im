@@ -157,7 +157,8 @@ where:
   included, so it is possible to use macros that are defined in
   configuration files included before the usage.
 
-- **use inside a string**: surround its name with `@` characters
+- **use inside a string**: surround the string with `"` characters,
+  and surround the keyword name with `@` characters.
 
 Let's see examples of all this in detail:
 
@@ -279,7 +280,12 @@ modules:
 
 ### Inside string
 
-A macro or keyword can be used inside an option string:
+A macro or keyword can be used inside an option string.
+Please make sure to surround the string with characters `"` and `"`
+(to make sure it's parsed as a string)
+and surround the keyword name with characters `@` and `@`
+(to make sure it's parsed as a keyword name).
+For example:
 
 ``` yaml
 define_keyword:
