@@ -11967,7 +11967,8 @@ and then use them like this:</p>
   configuration files included before the usage.</p>
 </li>
 <li>
-<p><strong>use inside a string</strong>: surround its name with <code>@</code> characters</p>
+<p><strong>use inside a string</strong>: surround the string with <code>"</code> characters,
+  and surround the keyword name with <code>@</code> characters.</p>
 </li>
 </ul>
 <p>Let's see examples of all this in detail:</p>
@@ -12063,7 +12064,12 @@ and then use them like this:</p>
 </span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">      </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="s">"Example</span><span class="nv"> </span><span class="s">Room"</span>
 </span></code></pre></div>
 <h3 id="inside-string">Inside string<a class="headerlink" href="#inside-string" title="Permanent link">&para;</a></h3>
-<p>A macro or keyword can be used inside an option string:</p>
+<p>A macro or keyword can be used inside an option string.
+Please make sure to surround the string with characters <code>"</code> and <code>"</code>
+(to make sure it's parsed as a string)
+and surround the keyword name with characters <code>@</code> and <code>@</code>
+(to make sure it's parsed as a keyword name).
+For example:</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nt">define_keyword</span><span class="p">:</span>
 </span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span><span class="nt">CMD</span><span class="p">:</span><span class="w"> </span><span class="s">"captcha"</span>
 </span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
