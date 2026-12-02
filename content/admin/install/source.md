@@ -143,8 +143,6 @@ This account needs a HOME directory, because the [Erlang cookie file](../guide/d
 
 - **`--disable-erlang-version-check`**: Don't check Erlang/OTP version.
 
-- **`--enable-full-xml`**: Use XML features in XMPP stream (ex: CDATA). This requires XML compliant clients).
-
 - **`--enable-hipe`**: Compile natively with HiPE. This is an experimental feature, and not recommended.
 
 - **`--enable-lager`**: Use lager Erlang logging tool instead of standard error logger.
