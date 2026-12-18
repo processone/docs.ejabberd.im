@@ -217,10 +217,10 @@ $(MODULES): $(TMODULES)
 	sed -i 's/^### \(.*\)/__\1__/g' $(TMODULES)
 	# Prepend a space to list character so they get indented one level:
 	# And split paragraph of suboptions, it's nicer to read
-	sed -i 's/^-   \*\*\(.*\)\*\*: \*\([^*]*\)\* \(.*\)/    - **\1**: *\2*  \n   \3/g' $(TMODULES)
+	sed -i 's/^- \*\*\(.*\)\*\*: \*\([^*]*\)\* \(.*\)/    - **\1**: *\2*  \n  \3/g' $(TMODULES)
 	# Previous line doesn't process some subptions that span over two lines, workaround:
-	sed -i 's/^-   \*\*\(.*\)\*\*\(.*\)/    - **\1**\2/g' $(TMODULES)
-	sed -i 's/^-   \*\(.*\)\*\ \(.*\)/    - *\1* \2/g' $(TMODULES)
+	sed -i 's/^- \*\*\(.*\)\*\*\(.*\)/    - **\1**\2/g' $(TMODULES)
+	sed -i 's/^- \*\(.*\)\*\ \(.*\)/    - *\1* \2/g' $(TMODULES)
 	# and then add list character to options:
 	sed -i 's/^\*\*.*\*\*: /- &/g' $(TMODULES)
 	sed -i 's/^\*\*.*\*\*  /- &/g' $(TMODULES)
@@ -240,9 +240,12 @@ $(MODULES): $(TMODULES)
 	sed -i 's|\*Note\* about this option: \(.*\)\.|<!-- md:version \1 -->\n|g' $(TMODULES)
 	# Link to Archive when mentioning an ejabberd release 2x.xx
 	sed -i 's| \([2-9][0-9]\)\.\([0-9][0-9]\)| [\1.\2](../../archive/\1.\2/index.md)|g' $(TMODULES)
+	# Increase indentation of examples of modules suboptions
+	vim $(TMODULES) -c "set expandtab" -c "g/^  \*\*Example\*\*:\n\n.*  \~\~\~ yaml\n.*/normal V}}>" -c "wq"
+	sed -i -z 's|\n      \*\*Example\*\*:\n\n      \~\~\~ yaml|      \*\*Example\*\*:\n      \~\~\~ yaml|g' $(TMODULES)
 	# Increase indentation of examples of modules options
-	vim $(TMODULES) -c "set expandtab" -c "g/\*\*Example\*\*:\n\n.*\~\~\~ yaml\n.*/normal V}}>" -c "wq"
-	vim $(TMODULES) -c "set expandtab" -c "g/\*\*Examples\*\*:\n\n.*\n\n.*\~\~\~ yaml\n.*/normal V}}}>" -c "wq"
+	vim $(TMODULES) -c "set expandtab" -c "g/^\*\*Example\*\*:\n\n.*\~\~\~ yaml\n.*/normal V}}>" -c "wq"
+	vim $(TMODULES) -c "set expandtab" -c "g/^\*\*Examples\*\*:\n\n.*\n\n.*\~\~\~ yaml\n.*/normal V}}}>" -c "wq"
 	# Add search boost:
 	sed -i '1i---\nsearch:\n  boost: 1\n---\n' $(TMODULES)
 	# Convert *italic* into `verbatim`:
