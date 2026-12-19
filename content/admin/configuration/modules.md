@@ -7,7 +7,7 @@ search:
 
 !!! info "Please note"
 
-    This section describes modules options of ejabberd [26.09](../../archive/26.09/index.md).  If you are using an old ejabberd release, please refer to the corresponding archived version of this page in the [Archive](../../archive/index.md).
+    This section describes modules options of ejabberd [26.12](../../archive/26.12/index.md).  If you are using an old ejabberd release, please refer to the corresponding archived version of this page in the [Archive](../../archive/index.md).
 
     The modules that changed in this version are marked with 🟠.
 
@@ -137,6 +137,7 @@ ejabberdctl srg_create g1 example.org "'Group number 1'" this_is_g1 g1
 ~~~
 
 **API Tags:**
+[account](../../developer/ejabberd-api/admin-tags.md#account),
 [accounts](../../developer/ejabberd-api/admin-tags.md#accounts),
 [erlang](../../developer/ejabberd-api/admin-tags.md#erlang),
 [last](../../developer/ejabberd-api/admin-tags.md#last),
@@ -248,10 +249,10 @@ Same as top-level [use_cache](toplevel.md#use_cache) option, but applied to this
 **API Tags:**
 [announce](../../developer/ejabberd-api/admin-tags.md#announce)
 
-mod\_antispam
--------------
+mod\_antispam 🟠
+----------------
 
-<!-- md:version added in [25.07](../../archive/25.07/index.md) -->
+<!-- md:version added in [25.07](../../archive/25.07/index.md), improved in [26.12](../../archive/26.12/index.md) -->
 
 
 Filter spam messages and subscription requests received from remote
@@ -269,29 +270,104 @@ the rule returns `allow` for a given recipient, spam messages aren’t
 rejected for that recipient. The default value is `none`, which means
 that all recipients are subject to spam filtering verification.
 
-- **cache\_size**: `pos_integer()`  
+- **allow\_domains\_file 🟠`*: `none | Path*  
+<!-- md:version added in [26.12](../../archive/26.12/index.md) -->
+ Path to a file containing a
+list of domains to remove from list of blocked domains, one per line. If
+either it is in `spam_domains_file` or more realistically in a domain
+sent by a RTBL host (see option `rtbl_services`) then this domain will
+be ignored and stanzas from there won’t be blocked. Use an absolute
+path, or the `@CONFIG_PATH@` [predefined
+keyword](https://docs.ejabberd.im/admin/configuration/file-format/#predefined-keywords)
+if the file is available in the configuration directory. The default
+value is `none`.
+
+- **cache\_lifetime 🟠`*: `pos\_integer() | infinity*  
+<!-- md:version added in [26.12](../../archive/26.12/index.md) -->
+ Lifetime of cache entries for
+jids cache in seconds, i.e. how long entries are kept in cache before
+they expire. Default is `5`86400* (5 days).
+
+- **cache\_size**: `pos_integer() | infinity`  
 Maximum number of JIDs that will be cached due to sending spam URLs. If
 that limit is exceeded, the least recently used entries are removed from
-the cache. Setting this option to `0` disables the caching feature. Note
-that separate caches are used for each virtual host, and that the caches
-aren’t distributed across cluster nodes. The default value is `10000`.
+the cache. The default value is `10000`.
+
+- **follow\_redirect\_in\_message\_urls**: `boolean()`  
+If we receive a message we scan for URLs and check if they are in our
+`spam_url` blocklist. With this option enabled we will follow potential
+redirects of otherwise non-blocked URLs to check if one of them might be
+in our blocklist. This way spammers can not disguise target URLs behind
+link shorteners so easily. Be aware this creates on outbound connection
+from ejabberd to any website found in any messages. Default is therefor
+`false`.
+
+- **forward\_reports 🟠`*: `boolean()*  
+<!-- md:version added in [26.12](../../archive/26.12/index.md) -->
+ Whether to forward spam and
+abuse reports to the originating server, if allowed by reporter. Default
+is `true`
+
+- **forward\_reports\_to\_third\_party 🟠**: `[Service]`  
+<!-- md:version added in [26.12](../../archive/26.12/index.md) -->
+ List of third-party services
+to forward spam and abuse reports to, if allowed by reporter. Default is
+`[]`.
+
+- **rtbl\_exports 🟠`*: `none | auto | \[Export\]*  
+<!-- md:version added in [26.12](../../archive/26.12/index.md) -->
+ If not `none` blocked items
+that have been added manually either by file or command will be exported
+to a a pubsub host at the given nodes. If set to `auto` both, domains
+and MUC bans, will be exported to the default pubsub services at this
+server’s hosts at the default node names `spam_source_domains` and
+`muc_bans` respectively. If no nodes are given, again the defaults are
+being used. The default value for this whole functionality is `none`,
+which disables it. Unless you’re exporting to remote nodes you also have
+to enable `mod_pubsub` and its `flat` plugin. Note that it’s perfectly
+fine to subscribe to your own nodes, i.e. configure your own service and
+nodes at `rtbl_services`. This way entries added manually will be
+persisted and don’t get lost between server restarts
+(`rtbl_multi_host_policiy` needs to be set to `one`). Note that when
+using custom node names and you want to use keyword expansion for your
+pubsub hostnames, like in the example given, they have to be put in
+parenthesis (i.e. be a yaml string).
+
+    **Example**:
+
+    ~~~ yaml
+    rtbl_exports:
+      - "rtbl.@HOST@":
+          spam_source_domains_node: some_custom_pubsub_node
+          muc_bans_node: some_other_pubsub_node
+    ~~~
+
+- **rtbl\_multi\_host\_policy 🟠`*: `all | one*  
+<!-- md:version added in [26.12](../../archive/26.12/index.md) -->
+ If there’s more than one RTBL
+service with the same node type configured, setting this to `all` will
+require that an entry is being blocked if all services publish it rather
+than just one. Default is `one`.
 
 - **rtbl\_services**: `[Service]`  
-Query a RTBL service to get domains to block, as provided by
-[xmppbl.org](https://xmppbl.org/). Please note right now this option
-only supports one service in that list. For blocking spam and abuse on
-MUC channels, please use [mod_muc_rtbl](#mod_muc_rtbl) for now. If only the host is
-provided, the default node names will be assumed. If the node name is
-different than `spam_source_domains`, you can setup the custom node
-name with the option `spam_source_domains_node`. The default value is
-an empty list of services.
+Query a RTBL service to get domains and MUC jids to block, as provided
+by [xmppbl.org](https://xmppbl.org/). If only the host is provided, the
+default node names, `spam_source_domains` and `muc_bans`, are used.
+Except for `xmppbl.org` where the default node for MUC bans is called
+`muc_bans_sha256`. For using custom node name, e.g. different than
+`spam_source_domains`, you can setup the custom node name with the
+options `spam\_source\_domains_node` or `muc_bans_node`. In that case
+you have to set a value for both nodes though, unless you want to
+disable one of the features. Setting a node’s value to `none` disables
+this feauture too. The default value is an empty list of services.
 
     **Example**:
 
     ~~~ yaml
     rtbl_services:
-      - pubsub.server1.localhost:
-          spam_source_domains_node: actual_custom_pubsub_node
+      - pubsub.server1.local:
+          spam_source_domains_node: some_custom_pubsub_node
+          muc_bans_node: some_other_pubsub_node
     ~~~
 
 - **spam\_domains\_file**: `none | Path`  
@@ -336,24 +412,15 @@ keyword](https://docs.ejabberd.im/admin/configuration/file-format/#predefined-ke
 if the file is available in the configuration directory. The default
 value is `none`.
 
-- **whitelist\_domains\_file**: `none | Path`  
-Path to a file containing a list of domains to whitelist from being
-blocked, one per line. If either it is in `spam_domains_file` or more
-realistically in a domain sent by a RTBL host (see option
-`rtbl_services`) then this domain will be ignored and stanzas from
-there won’t be blocked. Use an absolute path, or the *@CONFIG\_PATH@*
-[predefined
-keyword](https://docs.ejabberd.im/admin/configuration/file-format/#predefined-keywords)
-if the file is available in the configuration directory. The default
-value is `none`.
-
 __**Example**:__
 
 ~~~ yaml
 modules:
   mod_antispam:
+    rtbl_exports: auto
     rtbl_services:
       - xmppbl.org
+      - "pubsub.@HOST@"
     spam_jids_file: "@CONFIG_PATH@/spam_jids.txt"
     spam_dump_file: "@LOG_PATH@/spam/host-@HOST@.log"
 ~~~
@@ -469,8 +536,11 @@ The default value is `true`.
 This option specifies if strangers' messages should be logged (as info
 message) in ejabberd.log. The default value is `false`.
 
-mod\_blocking
--------------
+mod\_blocking 🟠
+----------------
+
+<!-- md:version improved in [26.12](../../archive/26.12/index.md) -->
+
 
 The module implements [XEP-0191: Blocking
 Command](https://xmpp.org/extensions/xep-0191.html).
@@ -478,7 +548,13 @@ Command](https://xmpp.org/extensions/xep-0191.html).
 This module depends on [mod_privacy](#mod_privacy) where all the configuration is
 performed.
 
-The module has no options.
+__Available options:__
+
+- **support\_reporting 🟠`*: `boolean()*  
+<!-- md:version added in [26.12](../../archive/26.12/index.md) -->
+ Whether to support sending
+SPAM and abuse reports alongside blocking command (XEP-0377). Default
+`true`.
 
 mod\_bosh
 ---------
@@ -852,10 +928,12 @@ __Available options:__
 If you want to delegate namespaces to a component, specify them in this
 option, and associate them to an access rule. The `Options` are:
 
-- **access**: `AccessName` The option defines which components are
+    - **access**: `AccessName`  
+  The option defines which components are
   allowed for namespace delegation. The default value is `none`.
 
-- **filtering**: `Attributes` The list of attributes. Currently not
+    - **filtering**: `Attributes`  
+  The list of attributes. Currently not
   used.
 
 __Examples:__
@@ -908,15 +986,18 @@ Specify additional information about the server, as described in
 Services](https://xmpp.org/extensions/xep-0157.html). Every `Info`
 element in the list is constructed from the following options:
 
-- **modules**: `all | [Module, ...]` The value can be the keyword
+    - **modules**: `all | [Module, ...]`  
+  The value can be the keyword
   `all`, in which case the information is reported in all the services,
   or a list of ejabberd modules, in which case the information is only
   specified for the services provided by those modules.
 
-- **name**: `Name` The field `var` name that will be defined. See
+    - **name**: `Name`  
+  The field `var` name that will be defined. See
   XEP-0157 for some standardized names.
 
-- **urls**: `[URI, ...]` A list of contact URIs, such as HTTP URLs,
+    - **urls**: `[URI, ...]`  
+  A list of contact URIs, such as HTTP URLs,
   XMPP URIs and so on.
 
     **Example**:
@@ -1252,8 +1333,8 @@ this case it’s applied to this module options.
     modules:
       mod_http_upload:
         hosts:
-          - service1.@HOST@
-          - service2.@HOST@
+          - "service1.@HOST@"
+          - "service2.@HOST@"
         name: "Service General"
         append_module_config:
           service1.localhost:
@@ -1456,10 +1537,10 @@ modules:
     max_days: 100
 ~~~
 
-mod\_invites
-------------
+mod\_invites 🟠
+---------------
 
-<!-- md:version improved in [26.07](../../archive/26.07/index.md) -->
+<!-- md:version improved in [26.12](../../archive/26.12/index.md) -->
 
 
 Allow User Invitation and Account Creation to create out-of-band links
@@ -1770,6 +1851,7 @@ archive virtual mucsub, messages are generated from muc archives. The
 default value is `false`.
 
 **API Tags:** [mam](../../developer/ejabberd-api/admin-tags.md#mam),
+[muc_room](../../developer/ejabberd-api/admin-tags.md#muc_room),
 [purge](../../developer/ejabberd-api/admin-tags.md#purge)
 
 mod\_matrix\_gw
@@ -1846,23 +1928,23 @@ This module sends events to external backend (by now only
 [grapherl](https://github.com/processone/grapherl) is supported).
 Supported events are:
 
-- sm\_register\_connection
+- *sm\_register\_connection*
 
-- sm\_remove\_connection
+- *sm\_remove\_connection*
 
-- user\_send\_packet
+- *user\_send\_packet*
 
-- user\_receive\_packet
+- *user\_receive\_packet*
 
-- s2s\_send\_packet
+- *s2s\_send\_packet*
 
-- s2s\_receive\_packet
+- *s2s\_receive\_packet*
 
-- register\_user
+- *register\_user*
 
-- remove\_user
+- *remove\_user*
 
-- offline\_message
+- *offline\_message*
 
 When enabled, every call to these hooks triggers a counter event to be
 sent to the external backend.
@@ -2035,15 +2117,18 @@ Declaration of data to share for each ServerUrl. Server URLs can use
 schemas: `mqtt`, `mqtts` (mqtt with tls), `mqtt5`, `mqtt5s` (both to
 trigger v5 protocol), `ws`, `wss`, `ws5`, `wss5`. Keys must be:
 
-- **authentication**: `{AuthKey: AuthValue}` List of authentication
+    - **authentication**: `{AuthKey: AuthValue}`  
+  List of authentication
   information, where AuthKey can be: `username` and `password` fields,
   or `certfile` pointing to client certificate. Certificate
   authentication can be used only with mqtts, mqtt5s, wss, wss5.
 
-- **publish**: `{LocalTopic: RemoteTopic}` Either publish or subscribe
+    - **publish**: `{LocalTopic: RemoteTopic}`  
+  Either publish or subscribe
   must be set, or both.
 
-- **subscribe**: `{RemoteTopic: LocalTopic}` Either publish or subscribe
+    - **subscribe**: `{RemoteTopic: LocalTopic}`  
+  Either publish or subscribe
   must be set, or both.
 
 __**Example**:__
@@ -2157,8 +2242,8 @@ this case it’s applied to the mod\_muc options.
     modules:
       mod_muc:
         hosts:
-          - service1.@HOST@
-          - service2.@HOST@
+          - "service1.@HOST@"
+          - "service2.@HOST@"
         name: "Service General"
         append_module_config:
           service1.localhost:
@@ -2166,6 +2251,16 @@ this case it’s applied to the mod\_muc options.
           service2.example.net:
             name: "Service 2"
     ~~~
+
+- **captcha\_grace\_period 🟠`*: `infinity | Seconds*  
+<!-- md:version added in [26.12](../../archive/26.12/index.md) -->
+ In a *captcha\_protected*
+room, how long after a user solves the CAPTCHA the room will let that
+user (by bare JID) join or subscribe again without being challenged
+anew, expressed in seconds. This keeps a user who just proved they are
+human from being re-challenged on every reconnect. Set it to `infinity`
+to never re-challenge a user who passed. The default value is `3600`
+(one hour).
 
 - **cleanup\_affiliations\_on\_start**: `true | false`  
 <!-- md:version added in [22.05](../../archive/22.05/index.md) -->
@@ -2181,98 +2276,119 @@ Define the default room options. Note that the creator of a room can
 modify the options of his room at any time using an XMPP client with MUC
 capability. The `Options` are:
 
-- **allow\_change\_subj**: `true | false` Allow occupants to change the
+    - **allow\_change\_subj**: `true | false`  
+  Allow occupants to change the
   subject. The default value is `true`.
 
-- **allow\_private\_messages\_from\_visitors**: *anyone | moderators |
+    - **allow\_private\_messages\_from\_visitors**: *anyone | moderators |
   nobody* Visitors can send private messages to other occupants. The
   default value is `anyone` which means visitors can send private
   messages to any occupant.
 
-- **allow\_query\_users**: `true | false` Occupants can send IQ queries
+    - **allow\_query\_users**: `true | false`  
+  Occupants can send IQ queries
   to other occupants. The default value is `true`.
 
-- **allow\_subscription**: `true | false` Allow users to subscribe to
+    - **allow\_subscription**: `true | false`  
+  Allow users to subscribe to
   room events as described in
   [Multi-User Chat Subscriptions](../../developer/xmpp-clients-bots/extensions/muc-sub.md).
   The default value is `false`.
 
-- **allow\_user\_invites**: `true | false` Allow occupants to send
+    - **allow\_user\_invites**: `true | false`  
+  Allow occupants to send
   invitations. The default value is `false`.
 
-- **allow\_visitor\_nickchange**: `true | false` Allow visitors to
+    - **allow\_visitor\_nickchange**: `true | false`  
+  Allow visitors to
   change nickname. The default value is `true`.
 
-- **allow\_visitor\_status**: `true | false` Allow visitors to send
+    - **allow\_visitor\_status**: `true | false`  
+  Allow visitors to send
   status text in presence updates. If disallowed, the status text is
   stripped before broadcasting the presence update to all the room
   occupants. The default value is `true`.
 
-- **allow\_voice\_requests**: `true | false` Allow visitors in a
+    - **allow\_voice\_requests**: `true | false`  
+  Allow visitors in a
   moderated room to request voice. The default value is `true`.
 
-- **allowpm**: `anyone | participants | moderators | none` Who can send
+    - **allowpm**: `anyone | participants | moderators | none`  
+  Who can send
   private messages. The default value is `anyone`.
 
-- **anonymous**: `true | false` The room is anonymous: occupants don’t
+    - **anonymous**: `true | false`  
+  The room is anonymous: occupants don’t
   see the real JIDs of other occupants. Note that the room moderators
   can always see the real JIDs of the occupants. The default value is
   `true`.
 
-- **captcha\_protected**: `true | false` When a user tries to join a
+    - **captcha\_protected**: `true | false`  
+  When a user tries to join a
   room where they have no affiliation (not owner, admin or member), the
   room requires them to fill a CAPTCHA challenge (see section
   [CAPTCHA](basic.md#captcha) in order to accept their join in the
   room. The default value is `false`.
 
-- **description**: `Room Description` Short description of the room. The
+    - **description**: `Room Description`  
+  Short description of the room. The
   default value is an empty string.
 
-- **enable\_hats**: `true | false` *Note* about this option: improved in
+    - **enable\_hats**: `true | false`  
+  `Note` about this option: improved in
   [25.10](../../archive/25.10/index.md). Allow extended roles as defined in [XEP-0317:
   Hats](https://xmpp.org/extensions/xep-0317.html). For ejabberd older
   than [25.10](../../archive/25.10/index.md) see the [MUC Hats](../../tutorials/muc-hats.md) page. The
   default value is `true`.
 
-- **lang**: `Language` Preferred language for the discussions in the
+    - **lang**: `Language`  
+  Preferred language for the discussions in the
   room. The language format should conform to RFC 5646. There is no
   value by default.
 
-- **logging**: `true | false` The public messages are logged using
+    - **logging**: `true | false`  
+  The public messages are logged using
   [mod_muc_log](#mod_muc_log). The default value is `false`.
 
-- **mam**: `true | false` Enable message archiving. Implies mod\_mam is
+    - **mam**: `true | false`  
+  Enable message archiving. Implies mod\_mam is
   enabled. The default value is `false`.
 
-- **max\_users**: `Number` Maximum number of occupants in the room. The
+    - **max\_users**: `Number`  
+  Maximum number of occupants in the room. The
   default value is `200`.
 
-- **members\_by\_default**: `true | false` The occupants that enter the
+    - **members\_by\_default**: `true | false`  
+  The occupants that enter the
   room are participants by default, so they have "voice". The default
   value is `true`.
 
-- **members\_only**: `true | false` Only members of the room can enter.
+    - **members\_only**: `true | false`  
+  Only members of the room can enter.
   The default value is `false`.
 
-- **moderated**: `true | false` Only occupants with "voice" can send
+    - **moderated**: `true | false`  
+  Only occupants with "voice" can send
   public messages. The default value is `true`.
 
-- **password**: `Password` Password of the room. Implies option
+    - **password**: `Password`  
+  Password of the room. Implies option
   `password_protected` set to `true`. There is no default value.
 
-- **password\_protected**: `true | false` The password is required to
+    - **password\_protected**: `true | false`  
+  The password is required to
   enter the room. The default value is `false`.
 
-- **persistent**: `true | false` The room persists even if the last
+    - **persistent**: `true | false`  
+  The room persists even if the last
   participant leaves. The default value is `false`.
 
-- **presence\_broadcast**: `[Role]` List of roles for which presence
+    - **presence\_broadcast**: `[Role]`  
+  List of roles for which presence
   is broadcasted. The list can contain one or several of: `moderator`,
   `participant`, `visitor`. The default value is shown in the example
   below:
-
       **Example**:
-
       ~~~ yaml
       presence_broadcast:
         - moderator
@@ -2280,27 +2396,34 @@ capability. The `Options` are:
         - visitor
       ~~~
 
-- **public**: `true | false` The room is public in the list of the MUC
+    - **public**: `true | false`  
+  The room is public in the list of the MUC
   service, so it can be discovered. MUC admins and room participants
   will see private rooms in Service Discovery if their XMPP client
   supports this feature. The default value is `true`.
 
-- **public\_list**: `true | false` The list of participants is public,
+    - **public\_list**: `true | false`  
+  The list of participants is public,
   without requiring to enter the room. The default value is `true`.
 
-- **pubsub**: `PubSub Node` XMPP URI of associated Publish/Subscribe
+    - **pubsub**: `PubSub Node`  
+  XMPP URI of associated Publish/Subscribe
   node. The default value is an empty string.
 
-- **title**: `Room Title` A human-readable title of the room. There is
+    - **title**: `Room Title`  
+  A human-readable title of the room. There is
   no default value
 
-- **vcard**: `vCard` A custom vCard for the room. See the equivalent
+    - **vcard**: `vCard`  
+  A custom vCard for the room. See the equivalent
   mod\_muc option.The default value is an empty string.
 
-- **vcard\_xupdate**: `undefined | external | AvatarHash` Set the hash
+    - **vcard\_xupdate**: `undefined | external | AvatarHash`  
+  Set the hash
   of the avatar image. The default value is `undefined`.
 
-- **voice\_request\_min\_interval**: `Number` Minimum interval between
+    - **voice\_request\_min\_interval**: `Number`  
+  Minimum interval between
   voice requests, in seconds. The default value is `1800`.
 
 - **hibernation\_timeout**: `infinity | Seconds`  
@@ -2601,11 +2724,15 @@ conference. The conference name is appended to the URL if `dirname`
 option is set to `room_name` or a conference JID is appended to the
 `URL` otherwise. There is no default value.
 
-mod\_muc\_rtbl
---------------
+mod\_muc\_rtbl 🟠
+-----------------
 
-<!-- md:version added in [23.04](../../archive/23.04/index.md) -->
+<!-- md:version added in [23.04](../../archive/23.04/index.md), deprecated in [26.12](../../archive/26.12/index.md) -->
 
+
+!!! warning
+
+    This module is deprecated, please use [mod_antispam](#mod_antispam) instead!
 
 This module implement Real-time blocklists for MUC rooms.
 
@@ -2648,14 +2775,12 @@ first vhost defined in this option.
 Specify a list of custom limits which override the default ones defined
 in XEP-0033. Limits are defined per sender type and stanza type, where:
 
-- `sender` can be: `local` or `remote`.
+    - `sender` can be: `local` or `remote`.
 
-- `stanza` can be: `message` or `presence`.
+    - `stanza` can be: `message` or `presence`.
 
-- `number` can be a positive integer or `infinite`.
-
+    - `number` can be a positive integer or `infinite`.
       **Example**:
-
       ~~~ yaml
       # Default values:
       local:
@@ -3004,20 +3129,24 @@ __Available options:__
 This option defines namespaces and their IQ permissions. By default no
 permissions are given. The `Options` are:
 
-- **both**: `AccessName` Allows sending IQ stanzas of type `get` and
+    - **both**: `AccessName`  
+  Allows sending IQ stanzas of type `get` and
   `set`. The default value is `none`.
 
-- **get**: `AccessName` Allows sending IQ stanzas of type `get`. The
+    - **get**: `AccessName`  
+  Allows sending IQ stanzas of type `get`. The
   default value is `none`.
 
-- **set**: `AccessName` Allows sending IQ stanzas of type `set`. The
+    - **set**: `AccessName`  
+  Allows sending IQ stanzas of type `set`. The
   default value is `none`.
 
 - **message**: `Options`  
 This option defines permissions for messages. By default no permissions
 are given. The `Options` are:
 
-- **outgoing**: `AccessName` The option defines an access rule for
+    - **outgoing**: `AccessName`  
+  The option defines an access rule for
   sending outgoing messages by the component. The default value is
   `none`.
 
@@ -3025,11 +3154,13 @@ are given. The `Options` are:
 This option defines permissions for presences. By default no permissions
 are given. The `Options` are:
 
-- **managed\_entity**: `AccessName` An access rule that gives
+    - **managed\_entity**: `AccessName`  
+  An access rule that gives
   permissions to the component to receive server presences. The default
   value is `none`.
 
-- **roster**: `AccessName` An access rule that gives permissions to the
+    - **roster**: `AccessName`  
+  An access rule that gives permissions to the
   component to receive the presence of both the users and the contacts
   in their roster. The default value is `none`.
 
@@ -3037,13 +3168,16 @@ are given. The `Options` are:
 This option defines roster permissions. By default no permissions are
 given. The `Options` are:
 
-- **both**: `AccessName` Sets read/write access to a user’s roster. The
+    - **both**: `AccessName`  
+  Sets read/write access to a user’s roster. The
   default value is `none`.
 
-- **get**: `AccessName` Sets read access to a user’s roster. The default
+    - **get**: `AccessName`  
+  Sets read access to a user’s roster. The default
   value is `none`.
 
-- **set**: `AccessName` Sets write access to a user’s roster. The
+    - **set**: `AccessName`  
+  Sets write access to a user’s roster. The
   default value is `none`.
 
 __**Example**:__
@@ -3205,7 +3339,7 @@ only, in order to avoid abusing your proxy by the users of remote
 servers.
 
 - **append\_module\_config**: `{ProxyHost: Options}`  
-<!-- md:version added in 25.xx -->
+<!-- md:version added in [26.07](../../archive/26.07/index.md) -->
  Add a few specific options to
 a certain upload host previously defined in the mod\_proxy65 `hosts`
 option. Right now only `name` and `vcard` can be defined here. This is
@@ -3358,8 +3492,8 @@ it’s applied to this module options.
     modules:
       mod_pubsub:
         hosts:
-          - service1.@HOST@
-          - service2.@HOST@
+          - "service1.@HOST@"
+          - "service2.@HOST@"
         name: "Service General"
         append_module_config:
           service1.localhost:
@@ -3401,9 +3535,17 @@ the real virtual host name.
 
 - **ignore\_pep\_from\_offline**: `false | true`  
 To specify whether or not we should get last published PEP items from
-users in our roster which are offline when we connect. Value is `true`
-or `false`. If not defined, pubsub assumes true so we only get last
-items of online contacts.
+users in our roster which are offline when we connect. If `true` (the
+default), we get the last items of the contacts that are online when we
+connect, and after that only the items they publish. If `false`, we also
+get the last items of a contact that was offline when we connected, as
+soon as it connects. This is useful for clients that rely only on PEP
+notifications, without querying the nodes, like Conversations for OMEMO
+keys. The cost is that each user sends its last items again to all its
+online contacts each time it connects, which increases the traffic for
+big rosters. This option only applies to contacts on the same virtual
+host: last items are always sent to contacts on other servers when we
+connect.
 
 - **last\_item\_cache**: `false | true`  
 To specify whether or not pubsub should cache last items. Value is
@@ -3440,11 +3582,11 @@ To specify which nodetree to use. If not defined, the default pubsub
 nodetree is used: `tree`. Only one nodetree can be used per host, and is
 shared by all node plugins.
 
-- `tree` nodetree store node configuration and relations on the
+    - `tree` nodetree store node configuration and relations on the
   database. `flat` nodes are stored without any relationship, and
   `hometree` nodes can have child nodes.
 
-- `virtual` nodetree does not store nodes on database. This saves
+    - `virtual` nodetree does not store nodes on database. This saves
   resources on systems with tons of nodes. If using the `virtual`
   nodetree, you can only enable those node plugins: `[flat, pep]` or
   `[flat]`; any other plugins configuration will not work. Also, all
@@ -3477,10 +3619,10 @@ list is: `[flat]`. PubSub clients can define which plugin to use when
 creating a node: add *type='plugin-name`' attribute to the `create*
 stanza element.
 
-- `flat` plugin handles the default behaviour and follows standard
+    - `flat` plugin handles the default behaviour and follows standard
   XEP-0060 implementation.
 
-- `pep` plugin adds extension to handle Personal Eventing Protocol
+    - `pep` plugin adds extension to handle Personal Eventing Protocol
   (XEP-0163) to the PubSub engine. When enabled, PEP is handled
   automatically.
 
@@ -3775,25 +3917,29 @@ This module provides a web page where users can:
 
 - Unregister an existing account on the server.
 
-This module supports [CAPTCHA](basic.md#captcha) to register a new
-account. To enable this feature, configure the top-level [captcha_cmd](toplevel.md#captcha_cmd)
-and top-level [captcha_url](toplevel.md#captcha_url) options.
-
-As an example usage, the users of the host `localhost` can visit the
-page: `https://localhost:5280/register/` It is important to include the
-last / character in the URL, otherwise the subpages URL will be
-incorrect.
-
 This module is enabled in `listen` → `ejabberd_http` →
 [request_handlers](listen-options.md#request_handlers).
 
-There is no need to enable this module in `modules`, but it adds a link
-to the register page in WebAdmin menu. The module depends on
-[mod_register](#mod_register) where all the configuration is performed.
+There is no need to add this module to `modules`; and if it is added,
+then it shows a link in the WebAdmin menu.
+
+The module depends on [mod_register](#mod_register) where all the configuration is
+performed.
+
+This module supports [CAPTCHA](basic.md#captcha) to register a new
+account. To enable this feature, configure the top-level options
+[captcha_cmd](toplevel.md#captcha_cmd) and [captcha_url](toplevel.md#captcha_url), and enable [mod_register](#mod_register) option
+`captcha_protected`. Please notice this module does not support
+[captcha_pow](toplevel.md#captcha_pow).
 
 The module has no options.
 
-__**Example**:__
+__Examples:__
+
+Enable the module as a HTTP request handler. The users of the host
+`localhost` can visit the page: `https://localhost:5280/register/` It is
+important to include the last / character in the URL, otherwise the
+subpages URL will be incorrect.
 
 ~~~ yaml
 listen:
@@ -3805,6 +3951,27 @@ listen:
 
 modules:
   mod_register: {}
+~~~
+
+Configure a CAPTCHA script, set web in HTTPS, enable captcha in
+mod\_register, enable mod\_register\_web to show a link in WebAdmin:
+
+~~~ yaml
+captcha_cmd: "/home/ejabberd/scripts/captcha.sh"
+captcha_url: auto
+listen:
+  -
+    port: 5443
+    module: ejabberd_http
+    tls: true
+    request_handlers:
+      /captcha: ejabberd_captcha
+      /register: mod_register_web
+
+modules:
+  mod_register:
+    captcha_protected: true
+  mod_register_web: {}
 ~~~
 
 mod\_roster
@@ -3952,8 +4119,8 @@ mod\_service\_log
 -----------------
 
 This module forwards copies of all stanzas to remote XMPP servers or
-components. Every stanza is encapsulated into &lt;forwarded/&gt; element
-as described in [XEP-0297: Stanza
+components. Every stanza is encapsulated into *&lt;forwarded/&gt;*
+element as described in [XEP-0297: Stanza
 Forwarding](https://xmpp.org/extensions/xep-0297.html).
 
 __Available options:__
@@ -4491,26 +4658,31 @@ Unless the `offer_local_services` is set to `false`, the explicitly
 listed services will be offered in addition to those announced
 automatically.
 
-- **host**: `Host` The hostname or IP address the STUN/TURN service is
+    - **host**: `Host`  
+  The hostname or IP address the STUN/TURN service is
   listening on. For non-TLS services, it’s recommended to specify an IP
   address (to avoid additional DNS lookup latency on the client side).
   For TLS services, the hostname (or IP address) should match the
   certificate. Specifying the `host` option is mandatory.
 
-- **port**: `1..65535` The port number the STUN/TURN service is
+    - **port**: `1..65535`  
+  The port number the STUN/TURN service is
   listening on. The default port number is 3478 for non-TLS services and
   5349 for TLS services.
 
-- **restricted**: `true | false` This option determines whether
+    - **restricted**: `true | false`  
+  This option determines whether
   temporary credentials for accessing the service are offered. The
   default is `false` for STUN/STUNS services and `true` for TURN/TURNS
   services.
 
-- **transport**: `tcp | udp` The transport protocol supported by the
+    - **transport**: `tcp | udp`  
+  The transport protocol supported by the
   service. The default is `udp` for non-TLS services and `tcp` for TLS
   services.
 
-- **type**: `stun | turn | stuns | turns` The type of service. Must be
+    - **type**: `stun | turn | stuns | turns`  
+  The type of service. Must be
   `stun` or `turn` for non-TLS services, `stuns` or `turns` for TLS
   services. The default type is `stun`.
 
@@ -4590,8 +4762,8 @@ applied to this module options.
     modules:
       mod_vcard:
         hosts:
-          - service1.@HOST@
-          - service2.@HOST@
+          - "service1.@HOST@"
+          - "service2.@HOST@"
         name: "Service General"
         append_module_config:
           service1.localhost:

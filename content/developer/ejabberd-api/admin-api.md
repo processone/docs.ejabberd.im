@@ -7,7 +7,7 @@ search:
 
 !!! info "Please note"
 
-    This section describes API commands of ejabberd [26.09](../../archive/26.09/index.md).  If you are using an old ejabberd release, please refer to the corresponding archived version of this page in the [Archive](../../archive/index.md).
+    This section describes API commands of ejabberd [26.12](../../archive/26.12/index.md).  If you are using an old ejabberd release, please refer to the corresponding archived version of this page in the [Archive](../../archive/index.md).
 
     The commands that changed in this version are marked with 🟠
 
@@ -120,9 +120,89 @@ HTTP/1.1 200 OK
 
 
 
-## add_rosteritem
+## add_muc_ban 🟠
 
-<!-- md:version updated in [24.02](../../archive/24.02/index.md) -->
+<!-- md:version added in [26.12](../../archive/26.12/index.md) -->
+
+Add JID to MUC bans, JID can be either in cleartext or as a sha256 hash.
+
+__Arguments:__
+
+- *host* :: string
+- *jid* :: string
+
+__Result:__
+
+- *res* :: string : Raw result string
+
+__Tags:__
+[spam](admin-tags.md#spam)
+
+__Module:__
+[mod_antispam](../../admin/configuration/modules.md#mod_antispam)
+
+__Examples:__
+
+
+~~~ json
+POST /api/add_muc_ban
+{
+  "host": "aaaaa",
+  "jid": "bbbbb"
+}
+
+HTTP/1.1 200 OK
+"Success"
+~~~
+
+
+
+
+## add_muc_ban_with_reason 🟠
+
+<!-- md:version added in [26.12](../../archive/26.12/index.md) -->
+
+Add JID to MUC bans, JID can be either in cleartext or as a sha256 hash. 'reason' must be either 'spam' or 'abuse'. 'text' is a free form explanation, needs to be put it in quotiation marks.
+
+__Arguments:__
+
+- *host* :: string
+- *jid* :: string
+- *reason* :: string
+- *text* :: string
+
+__Result:__
+
+- *res* :: string : Raw result string
+
+__Tags:__
+[spam](admin-tags.md#spam)
+
+__Module:__
+[mod_antispam](../../admin/configuration/modules.md#mod_antispam)
+
+__Examples:__
+
+
+~~~ json
+POST /api/add_muc_ban_with_reason
+{
+  "host": "aaaaa",
+  "jid": "bbbbb",
+  "reason": "ccccc",
+  "text": "ddddd"
+}
+
+HTTP/1.1 200 OK
+"Success"
+~~~
+
+
+
+
+## add_rosteritem 🟠
+
+<!-- md:version updated in [26.12](../../archive/26.12/index.md) -->
 
 Add an item to a user's roster (supports ODBC)
 
@@ -131,10 +211,10 @@ The client will receive a `jabber:iq:roster` IQ notifying them of the added entr
 
 __Arguments:__
 
-- *localuser* :: string : User name
-- *localhost* :: string : Server name
-- *user* :: string : Contact user name
-- *host* :: string : Contact server name
+- *user* :: string : User name
+- *host* :: string : Server name
+- *contactuser* :: string : Contact user name
+- *contacthost* :: string : Contact server name
 - *nick* :: string : Nickname
 - *groups* :: [group::string] : Groups
 - *subs* :: string : Subscription
@@ -144,7 +224,7 @@ __Result:__
 - *res* :: integer : Status code (`0` on success, `1` otherwise)
 
 __Tags:__
-[roster](admin-tags.md#roster), [v1](admin-tags.md#v1)
+[roster](admin-tags.md#roster), [v1](admin-tags.md#v1), [v4](admin-tags.md#v4)
 
 __Module:__
 [mod_admin_extra](../../admin/configuration/modules.md#mod_admin_extra)
@@ -155,10 +235,10 @@ __Examples:__
 ~~~ json
 POST /api/add_rosteritem
 {
-  "localuser": "user1",
-  "localhost": "myserver.com",
-  "user": "user2",
+  "user": "user1",
   "host": "myserver.com",
+  "contactuser": "user2",
+  "contacthost": "myserver.com",
   "nick": "User 2",
   "groups": [
     "Friends",
@@ -593,7 +673,7 @@ __Result:__
 - *res* :: integer : Status code (`0` on success, `1` otherwise)
 
 __Tags:__
-[accounts](admin-tags.md#accounts)
+[account](admin-tags.md#account)
 
 __Module:__
 [mod_admin_extra](../../admin/configuration/modules.md#mod_admin_extra)
@@ -672,7 +752,7 @@ __Result:__
 - *res* :: integer : Status code (`0` on success, `1` otherwise)
 
 __Tags:__
-[accounts](admin-tags.md#accounts)
+[account](admin-tags.md#account)
 
 __Module:__
 [mod_admin_extra](../../admin/configuration/modules.md#mod_admin_extra)
@@ -710,7 +790,7 @@ __Result:__
 - *res* :: integer : Status code (`0` on success, `1` otherwise)
 
 __Tags:__
-[accounts](admin-tags.md#accounts)
+[account](admin-tags.md#account)
 
 __Module:__
 [mod_admin_extra](../../admin/configuration/modules.md#mod_admin_extra)
@@ -753,7 +833,7 @@ __Result:__
 - *res* :: integer : Status code (`0` on success, `1` otherwise)
 
 __Tags:__
-[accounts](admin-tags.md#accounts)
+[account](admin-tags.md#account)
 
 __Module:__
 [mod_admin_extra](../../admin/configuration/modules.md#mod_admin_extra)
@@ -843,6 +923,41 @@ HTTP/1.1 200 OK
 
 
 
+## commands_allowed 🟠
+
+<!-- md:version added in [26.12](../../archive/26.12/index.md) -->
+
+List of commands allowed in those circumstances
+
+__Arguments:__
+
+
+__Result:__
+
+- *commands* :: [command::string]
+
+__Tags:__
+[documentation](admin-tags.md#documentation)
+
+__Examples:__
+
+
+~~~ json
+POST /api/commands_allowed
+{
+  
+}
+
+HTTP/1.1 200 OK
+[
+  "aaaaa",
+  "bbbbb"
+]
+~~~
+
+
+
+
 ## compile
 
 
@@ -912,8 +1027,9 @@ HTTP/1.1 200 OK
 
 
 
-## connected_users_info
+## connected_users_info 🟠
 
+<!-- md:version updated in [26.12](../../archive/26.12/index.md) -->
 
 List all established sessions and their information
 
@@ -922,10 +1038,10 @@ __Arguments:__
 
 __Result:__
 
-- *connected_users_info* :: [{jid::string, connection::string, ip::string, port::integer, priority::integer, node::string, uptime::integer, status::string, resource::string, statustext::string}]
+- *connected_users_info* :: [{jid::string, connection::string, ip::string, port::integer, priority::integer, node::string, uptime::integer, status::string, resource::string, statustext::string, software::string, device::string}]
 
 __Tags:__
-[session](admin-tags.md#session)
+[session](admin-tags.md#session), [v4](admin-tags.md#v4)
 
 __Module:__
 [mod_admin_extra](../../admin/configuration/modules.md#mod_admin_extra)
@@ -951,7 +1067,9 @@ HTTP/1.1 200 OK
     "uptime": 231,
     "status": "dnd",
     "resource": "tka",
-    "statustext": ""
+    "statustext": "",
+    "software": "ChatApp",
+    "device": "Work Phone"
   }
 ]
 ~~~
@@ -1133,8 +1251,9 @@ HTTP/1.1 200 OK
 
 
 
-## create_room
+## create_room 🟠
 
+<!-- md:version updated in [26.12](../../archive/26.12/index.md) -->
 
 Create a MUC room name@service in host
 
@@ -1142,14 +1261,13 @@ __Arguments:__
 
 - *room* :: string : Room name
 - *service* :: string : MUC service
-- *host* :: string : Server host
 
 __Result:__
 
 - *res* :: integer : Status code (`0` on success, `1` otherwise)
 
 __Tags:__
-[muc_room](admin-tags.md#muc_room)
+[muc_room](admin-tags.md#muc_room), [v4](admin-tags.md#v4)
 
 __Module:__
 [mod_muc_admin](../../admin/configuration/modules.md#mod_muc_admin)
@@ -1161,8 +1279,7 @@ __Examples:__
 POST /api/create_room
 {
   "room": "room1",
-  "service": "conference.example.com",
-  "host": "example.com"
+  "service": "conference.example.com"
 }
 
 HTTP/1.1 200 OK
@@ -1172,9 +1289,9 @@ HTTP/1.1 200 OK
 
 
 
-## create_room_with_opts
+## create_room_with_opts 🟠
 
-<!-- md:version modified in [25.03](../../archive/25.03/index.md) -->
+<!-- md:version updated in [26.12](../../archive/26.12/index.md) -->
 
 Create a MUC room name@service in host with given options
 
@@ -1185,7 +1302,6 @@ __Arguments:__
 
 - *room* :: string : Room name
 - *service* :: string : MUC service
-- *host* :: string : Server host
 - *options* :: [{name::string, value::string}] : List of options
 
 __Result:__
@@ -1193,7 +1309,7 @@ __Result:__
 - *res* :: integer : Status code (`0` on success, `1` otherwise)
 
 __Tags:__
-[muc_room](admin-tags.md#muc_room), [muc_sub](admin-tags.md#muc_sub)
+[muc_room](admin-tags.md#muc_room), [muc_sub](admin-tags.md#muc_sub), [v4](admin-tags.md#v4)
 
 __Module:__
 [mod_muc_admin](../../admin/configuration/modules.md#mod_muc_admin)
@@ -1206,7 +1322,6 @@ POST /api/create_room_with_opts
 {
   "room": "room1",
   "service": "conference.example.com",
-  "host": "localhost",
   "options": [
     {
       "name": "members_only",
@@ -1795,8 +1910,9 @@ HTTP/1.1 200 OK
 
 
 
-## delete_rosteritem
+## delete_rosteritem 🟠
 
+<!-- md:version updated in [26.12](../../archive/26.12/index.md) -->
 
 Delete an item from a user's roster (supports ODBC)
 
@@ -1805,17 +1921,17 @@ The client will receive a `jabber:iq:roster` IQ notifying them of the removed en
 
 __Arguments:__
 
-- *localuser* :: string : User name
-- *localhost* :: string : Server name
-- *user* :: string : Contact user name
-- *host* :: string : Contact server name
+- *user* :: string : User name
+- *host* :: string : Server name
+- *contactuser* :: string : Contact user name
+- *contacthost* :: string : Contact server name
 
 __Result:__
 
 - *res* :: integer : Status code (`0` on success, `1` otherwise)
 
 __Tags:__
-[roster](admin-tags.md#roster)
+[roster](admin-tags.md#roster), [v4](admin-tags.md#v4)
 
 __Module:__
 [mod_admin_extra](../../admin/configuration/modules.md#mod_admin_extra)
@@ -1826,10 +1942,10 @@ __Examples:__
 ~~~ json
 POST /api/delete_rosteritem
 {
-  "localuser": "user1",
-  "localhost": "myserver.com",
-  "user": "user2",
-  "host": "myserver.com"
+  "user": "user1",
+  "host": "myserver.com",
+  "contactuser": "user2",
+  "contacthost": "myserver.com"
 }
 
 HTTP/1.1 200 OK
@@ -2136,7 +2252,7 @@ Sets expiration to a date in the past for all tokens belonging to user
 
 __Arguments:__
 
-- *username* :: string
+- *user* :: string
 - *host* :: string
 
 __Result:__
@@ -2155,50 +2271,12 @@ __Examples:__
 ~~~ json
 POST /api/expire_invite_tokens
 {
-  "username": "aaaaa",
+  "user": "aaaaa",
   "host": "bbbbb"
 }
 
 HTTP/1.1 200 OK
 42
-~~~
-
-
-
-
-## expire_spam_filter_cache
-
-<!-- md:version added in [25.07](../../archive/25.07/index.md) -->
-
-Remove old/unused spam JIDs from cache
-
-__Arguments:__
-
-- *host* :: string
-- *seconds* :: integer
-
-__Result:__
-
-- *res* :: string : Raw result string
-
-__Tags:__
-[spam](admin-tags.md#spam)
-
-__Module:__
-[mod_antispam](../../admin/configuration/modules.md#mod_antispam)
-
-__Examples:__
-
-
-~~~ json
-POST /api/expire_spam_filter_cache
-{
-  "host": "aaaaa",
-  "seconds": 1
-}
-
-HTTP/1.1 200 OK
-"Success"
 ~~~
 
 
@@ -2631,7 +2709,7 @@ Create a new 'create account' invite token with a preselected username
 
 __Arguments:__
 
-- *username* :: string : Preselected Username
+- *user* :: string : Preselected Username
 - *host* :: string : hostname  to generate 'create account' invite for.
 
 __Result:__
@@ -2650,7 +2728,7 @@ __Examples:__
 ~~~ json
 POST /api/generate_invite_with_username
 {
-  "username": "juliet",
+  "user": "juliet",
   "host": "example.com"
 }
 
@@ -2672,7 +2750,7 @@ Create a password reset token for user with given name on given host.
 
 __Arguments:__
 
-- *username* :: string : Username
+- *user* :: string : Username
 - *host* :: string : Hostname
 
 __Result:__
@@ -2691,7 +2769,7 @@ __Examples:__
 ~~~ json
 POST /api/generate_reset_token
 {
-  "username": "juliet",
+  "user": "juliet",
   "host": "example.com"
 }
 
@@ -2797,40 +2875,6 @@ HTTP/1.1 200 OK
   "aaaaa",
   "bbbbb"
 ]
-~~~
-
-
-
-
-## get_cookie
-
-
-Get the Erlang cookie of this node
-
-__Arguments:__
-
-
-__Result:__
-
-- *cookie* :: string : Erlang cookie used for authentication by ejabberd
-
-__Tags:__
-[erlang](admin-tags.md#erlang)
-
-__Module:__
-[mod_admin_extra](../../admin/configuration/modules.md#mod_admin_extra)
-
-__Examples:__
-
-
-~~~ json
-POST /api/get_cookie
-{
-  
-}
-
-HTTP/1.1 200 OK
-"MWTAVMODFELNLSMYXPPD"
 ~~~
 
 
@@ -3075,8 +3119,9 @@ HTTP/1.1 200 OK
 
 
 
-## get_room_affiliation
+## get_room_affiliation 🟠
 
+<!-- md:version updated in [26.12](../../archive/26.12/index.md) -->
 
 Get affiliation of a user in MUC room
 
@@ -3084,14 +3129,15 @@ __Arguments:__
 
 - *room* :: string : Room name
 - *service* :: string : MUC service
-- *jid* :: string : User JID
+- *user* :: string : Username
+- *host* :: string : Hostname
 
 __Result:__
 
 - *affiliation* :: string : Affiliation of the user
 
 __Tags:__
-[muc_room](admin-tags.md#muc_room)
+[muc_room](admin-tags.md#muc_room), [v4](admin-tags.md#v4)
 
 __Module:__
 [mod_muc_admin](../../admin/configuration/modules.md#mod_muc_admin)
@@ -3104,7 +3150,8 @@ POST /api/get_room_affiliation
 {
   "room": "room1",
   "service": "conference.example.com",
-  "jid": "user1@example.com"
+  "user": "user",
+  "host": "example.org"
 }
 
 HTTP/1.1 200 OK
@@ -3430,7 +3477,7 @@ __Arguments:__
 
 __Result:__
 
-- *spammers* :: [{jid::string, timestamp::integer}]
+- *spammers* :: [{jid::string, timestamp::string}]
 
 __Tags:__
 [spam](admin-tags.md#spam)
@@ -3451,11 +3498,11 @@ HTTP/1.1 200 OK
 [
   {
     "jid": "aaaaa",
-    "timestamp": 1
+    "timestamp": "bbbbb"
   },
   {
-    "jid": "bbbbb",
-    "timestamp": 2
+    "jid": "ccccc",
+    "timestamp": "ddddd"
   }
 ]
 ~~~
@@ -5537,15 +5584,16 @@ HTTP/1.1 200 OK
 
 
 
-## oauth_issue_token
+## oauth_issue_token 🟠
 
-<!-- md:version updated in [24.02](../../archive/24.02/index.md) -->
+<!-- md:version updated in [26.12](../../archive/26.12/index.md) -->
 
 Issue an OAuth token for the given jid
 
 __Arguments:__
 
-- *jid* :: string : Jid for which issue token
+- *user* :: string : Username of the JID to issue token
+- *host* :: string : Host for the JID to issue token
 - *ttl* :: integer : Time to live of generated token in seconds
 - *scopes* :: [scope::string] : List of scopes to allow
 
@@ -5554,7 +5602,7 @@ __Result:__
 - *result* :: {token::string, scopes::[scope::string], expires_in::string}
 
 __Tags:__
-[oauth](admin-tags.md#oauth), [v1](admin-tags.md#v1)
+[oauth](admin-tags.md#oauth), [v1](admin-tags.md#v1), [v4](admin-tags.md#v4)
 
 __Examples:__
 
@@ -5562,7 +5610,8 @@ __Examples:__
 ~~~ json
 POST /api/oauth_issue_token
 {
-  "jid": "user@server.com",
+  "user": "user",
+  "host": "server.com",
   "ttl": 3600,
   "scopes": [
     "connected_users_number",
@@ -6125,7 +6174,7 @@ __Result:__
 - *res* :: string : Raw result string
 
 __Tags:__
-[accounts](admin-tags.md#accounts)
+[account](admin-tags.md#account)
 
 __Examples:__
 
@@ -6319,7 +6368,7 @@ HTTP/1.1 200 OK
 
 
 
-## remove_mam_for_room
+## remove_mam_for_room 🟠
 
 <!-- md:version added in [26.12](../../archive/26.12/index.md) -->
 
@@ -6357,7 +6406,7 @@ HTTP/1.1 200 OK
 
 
 
-## remove_mam_for_room_with_time_range
+## remove_mam_for_room_with_time_range 🟠
 
 <!-- md:version added in [26.12](../../archive/26.12/index.md) -->
 
@@ -6439,7 +6488,7 @@ HTTP/1.1 200 OK
 
 
 
-## remove_mam_for_user_in_room
+## remove_mam_for_user_in_room 🟠
 
 <!-- md:version added in [26.12](../../archive/26.12/index.md) -->
 
@@ -6449,7 +6498,8 @@ __Arguments:__
 
 - *room* :: string : Room name
 - *service* :: string : MUC service
-- *user* :: string : User JID
+- *user* :: string : Username
+- *host* :: string : User host
 
 __Result:__
 
@@ -6469,7 +6519,8 @@ POST /api/remove_mam_for_user_in_room
 {
   "room": "room1",
   "service": "conference.example.com",
-  "user": "anne@example.com"
+  "user": "anne",
+  "host": "example.com"
 }
 
 HTTP/1.1 200 OK
@@ -6479,7 +6530,7 @@ HTTP/1.1 200 OK
 
 
 
-## remove_mam_for_user_in_room_with_time_range
+## remove_mam_for_user_in_room_with_time_range 🟠
 
 <!-- md:version added in [26.12](../../archive/26.12/index.md) -->
 
@@ -6492,7 +6543,8 @@ __Arguments:__
 
 - *room* :: string : Room name
 - *service* :: string : MUC service
-- *user* :: string : User JID
+- *user* :: string : Username
+- *host* :: string : Host
 - *from* :: integer : Start of the time range, in seconds since epoch
 - *to* :: integer : End of the time range, in seconds since epoch
 
@@ -6514,7 +6566,8 @@ POST /api/remove_mam_for_user_in_room_with_time_range
 {
   "room": "room1",
   "service": "conference.example.com",
-  "user": "anne@example.com",
+  "user": "anne",
+  "host": "example.com",
   "from": 1767225600,
   "to": 1769903999
 }
@@ -6560,6 +6613,44 @@ POST /api/remove_mam_for_user_with_peer
 
 HTTP/1.1 200 OK
 "MAM archive removed"
+~~~
+
+
+
+
+## remove_muc_ban 🟠
+
+<!-- md:version added in [26.12](../../archive/26.12/index.md) -->
+
+Remove domain from list of blocked domains
+
+__Arguments:__
+
+- *host* :: string
+- *jid* :: string
+
+__Result:__
+
+- *res* :: string : Raw result string
+
+__Tags:__
+[spam](admin-tags.md#spam)
+
+__Module:__
+[mod_antispam](../../admin/configuration/modules.md#mod_antispam)
+
+__Examples:__
+
+
+~~~ json
+POST /api/remove_muc_ban
+{
+  "host": "aaaaa",
+  "jid": "bbbbb"
+}
+
+HTTP/1.1 200 OK
+"Success"
 ~~~
 
 
@@ -8583,7 +8674,7 @@ __Result:__
 - *nodes* :: [node::string] : The list of nodes that has subscribed
 
 __Tags:__
-[muc_room](admin-tags.md#muc_room), [muc_sub](admin-tags.md#muc_sub), [v3](admin-tags.md#v3)
+[muc_room](admin-tags.md#muc_room), [muc_sub](admin-tags.md#muc_sub), [v1](admin-tags.md#v1), [v3](admin-tags.md#v3)
 
 __Module:__
 [mod_muc_admin](../../admin/configuration/modules.md#mod_muc_admin)
@@ -8636,7 +8727,7 @@ __Result:__
 - *res* :: integer : Status code (`0` on success, `1` otherwise)
 
 __Tags:__
-[muc_room](admin-tags.md#muc_room), [muc_sub](admin-tags.md#muc_sub), [v3](admin-tags.md#v3)
+[muc_room](admin-tags.md#muc_room), [muc_sub](admin-tags.md#muc_sub), [v1](admin-tags.md#v1), [v3](admin-tags.md#v3)
 
 __Module:__
 [mod_muc_admin](../../admin/configuration/modules.md#mod_muc_admin)
@@ -8771,7 +8862,7 @@ __Result:__
 - *res* :: string : Raw result string
 
 __Tags:__
-[accounts](admin-tags.md#accounts)
+[account](admin-tags.md#account)
 
 __Examples:__
 
@@ -8975,8 +9066,9 @@ HTTP/1.1 200 OK
 
 
 
-## user_sessions_info
+## user_sessions_info 🟠
 
+<!-- md:version updated in [26.12](../../archive/26.12/index.md) -->
 
 Get information about all sessions of a user
 
@@ -8987,10 +9079,10 @@ __Arguments:__
 
 __Result:__
 
-- *sessions_info* :: [{connection::string, ip::string, port::integer, priority::integer, node::string, uptime::integer, status::string, resource::string, statustext::string}]
+- *sessions_info* :: [{connection::string, ip::string, port::integer, priority::integer, node::string, uptime::integer, status::string, resource::string, statustext::string, software::string, device::string}]
 
 __Tags:__
-[session](admin-tags.md#session)
+[session](admin-tags.md#session), [v4](admin-tags.md#v4)
 
 __Module:__
 [mod_admin_extra](../../admin/configuration/modules.md#mod_admin_extra)
@@ -9016,7 +9108,9 @@ HTTP/1.1 200 OK
     "uptime": 231,
     "status": "dnd",
     "resource": "tka",
-    "statustext": ""
+    "statustext": "",
+    "software": "ChatApp",
+    "device": "Work Phone"
   }
 ]
 ~~~

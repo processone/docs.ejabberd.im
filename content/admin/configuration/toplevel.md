@@ -5,11 +5,8 @@ search:
 
 # Top-Level Options
 
-!!! info "Please note"
-
-    This section describes top level options of ejabberd [26.09](../../archive/26.09/index.md).  If you are using an old ejabberd release, please refer to the corresponding archived version of this page in the [Archive](../../archive/index.md).
-
-    The options that changed in this version are marked with 🟠.
+This section describes top level options of ejabberd [26.12](../../archive/26.12/index.md). The
+options that changed in this version are marked with 🟠.
 
 ## access\_rules
 
@@ -62,6 +59,12 @@ that match all or nothing respectively). The name `ACLName` can be
 referenced from other parts of the configuration file, for example in
 [access_rules](#access_rules) option. The rules of `ACLName` are represented by
 mapping `{ACLType: ACLValue}`. These can be one of the following:
+
+- **anonymous\_user 🟠`*: `true | false* `Note` about this option: added
+  in [26.12](../../archive/26.12/index.md). When `true`, the rule matches users logged in with anonymous
+  authentication (SASL ANONYMOUS or `login_anon`); when `false`, it
+  matches all other users. Useful to give anonymous users different
+  access or shaper rules than registered accounts.
 
 - **ip**: `Network` The rule matches any IP address from the `Network`.
 
@@ -171,6 +174,18 @@ anonymous login mode if different resource are used to connect. This
 option is only useful in very special occasions. The default value is
 `false`.
 
+## anonymous\_access 🟠
+
+`Access`  
+
+<!-- md:version added in [26.12](../../archive/26.12/index.md) -->
+
+This
+[Access Rule](basic.md#access-rules) defines what accounts can
+authenticate using the `anonymous` auth method. The default value is
+`[deny: admin, allow: local]`, to prevent anybody accessing with
+administrative privileges.
+
 ## anonymous\_protocol
 
 `login_anon | sasl_anon | both`  
@@ -223,7 +238,7 @@ not set, the value from [cache_missed](#cache_missed) will be used.
 Same as [cache_size](#cache_size), but applied to authentication cache only. If not
 set, the value from [cache_size](#cache_size) will be used.
 
-## auth\_external\_user\_exists\_check 🟠
+## auth\_external\_user\_exists\_check
 
 `true | false | force`  
 
@@ -463,7 +478,7 @@ When using the ejabberd installers or container image, the example
 captcha scripts can be used like this:
 
 ~~~ yaml
-captcha_cmd: /opt/ejabberd-@VERSION@/lib/ejabberd-@SEMVER@/priv/bin/captcha.sh
+captcha_cmd: "/opt/ejabberd-@VERSION@/lib/ejabberd-@SEMVER@/priv/bin/captcha.sh"
 ~~~
 
 ## captcha\_host
@@ -1810,7 +1825,7 @@ value defined in [queue_type](#queue_type) or `ram` if the latter is not set.
 Whether to use the
 [multihost SQL schema](database.md#singlehost-or-multihost). All
 schemas are located at
-<https://github.com/processone/ejabberd/tree/26.09/sql>. There are two
+<https://github.com/processone/ejabberd/tree/26.12/sql>. There are two
 schemas available. The legacy `singlehost` schema stores one XMPP domain
 into one ejabberd database. The `multihost` schema can handle several
 XMPP domains in a single ejabberd database. The `multihost` schema is

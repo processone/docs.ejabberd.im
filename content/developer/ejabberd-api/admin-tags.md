@@ -2,14 +2,11 @@
 
 !!! info "Please note"
 
-    This section enumerates the API tags of ejabberd [26.09](../../archive/26.09/index.md).  If you are using an old ejabberd release, please refer to the corresponding archived version of this page in the [Archive](../../archive/index.md). 
+    This section enumerates the API tags of ejabberd [26.12](../../archive/26.12/index.md).  If you are using an old ejabberd release, please refer to the corresponding archived version of this page in the [Archive](../../archive/index.md). 
 
 
 
-## accounts
-
-
-* [ban_account](admin-api.md#ban_account)
+## account
 
 
 * [change_password](admin-api.md#change_password)
@@ -22,6 +19,18 @@
 
 
 * [check_password_hash](admin-api.md#check_password_hash)
+
+
+* [register](admin-api.md#register)
+
+
+* [unregister](admin-api.md#unregister)
+
+
+## accounts
+
+
+* [ban_account](admin-api.md#ban_account)
 
 
 * [count_banned](admin-api.md#count_banned)
@@ -51,9 +60,6 @@
 * [list_invites](admin-api.md#list_invites)
 
 
-* [register](admin-api.md#register)
-
-
 * [registered_users](admin-api.md#registered_users)
 
 
@@ -61,9 +67,6 @@
 
 
 * [unban_ip](admin-api.md#unban_ip)
-
-
-* [unregister](admin-api.md#unregister)
 
 
 ## acme
@@ -171,6 +174,9 @@
 ## documentation
 
 
+* [commands_allowed](admin-api.md#commands_allowed)
+
+
 * [gen_html_doc_for_commands](admin-api.md#gen_html_doc_for_commands)
 
 
@@ -202,9 +208,6 @@
 
 
 * [compile](admin-api.md#compile)
-
-
-* [get_cookie](admin-api.md#get_cookie)
 
 
 * [restart_module](admin-api.md#restart_module)
@@ -783,13 +786,16 @@
 * [add_blocked_domain](admin-api.md#add_blocked_domain)
 
 
+* [add_muc_ban](admin-api.md#add_muc_ban)
+
+
+* [add_muc_ban_with_reason](admin-api.md#add_muc_ban_with_reason)
+
+
 * [add_to_spam_filter_cache](admin-api.md#add_to_spam_filter_cache)
 
 
 * [drop_from_spam_filter_cache](admin-api.md#drop_from_spam_filter_cache)
-
-
-* [expire_spam_filter_cache](admin-api.md#expire_spam_filter_cache)
 
 
 * [get_blocked_domains](admin-api.md#get_blocked_domains)
@@ -802,6 +808,9 @@
 
 
 * [remove_blocked_domain](admin-api.md#remove_blocked_domain)
+
+
+* [remove_muc_ban](admin-api.md#remove_muc_ban)
 
 
 ## sql
@@ -876,6 +885,12 @@
 * [srg_create](admin-api.md#srg_create)
 
 
+* [subscribe_room](admin-api.md#subscribe_room)
+
+
+* [subscribe_room_many](admin-api.md#subscribe_room_many)
+
+
 ## v2
 
 
@@ -922,6 +937,33 @@
 
 
 * [unsubscribe_room](admin-api.md#unsubscribe_room)
+
+
+## v4
+
+
+* [add_rosteritem](admin-api.md#add_rosteritem)
+
+
+* [connected_users_info](admin-api.md#connected_users_info)
+
+
+* [create_room](admin-api.md#create_room)
+
+
+* [create_room_with_opts](admin-api.md#create_room_with_opts)
+
+
+* [delete_rosteritem](admin-api.md#delete_rosteritem)
+
+
+* [get_room_affiliation](admin-api.md#get_room_affiliation)
+
+
+* [oauth_issue_token](admin-api.md#oauth_issue_token)
+
+
+* [user_sessions_info](admin-api.md#user_sessions_info)
 
 
 ## vcard
