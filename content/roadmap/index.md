@@ -22,6 +22,11 @@ This is a brief summary for each released version. For details, please consult e
 
 ### 2026
 
+- [26.12](https://www.process-one.net/blog/ejabberd-26-12/)
+    - Major security release
+    - Many RTBL improvements in `mod_antispam`: report forwarding, multiservice, hosting, ...
+    - Improvements in API commands
+
 - [26.09](https://www.process-one.net/blog/ejabberd-26-09/)
     - Major security release
 
