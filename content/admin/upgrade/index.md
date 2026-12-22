@@ -101,6 +101,7 @@ of the new ejabberd version if you need to update those tables yourself manually
 The corresponsing ugprade notes are available in the release notes of each release,
 and also available in the [Archive](../../archive/index.md) section:
 
+- [Upgrading from ejabberd 26.09 to 26.12](../../archive/26.12/upgrade.md)
 - [Upgrading from ejabberd 26.07 to 26.09](../../archive/26.09/upgrade.md)
 - [Upgrading from ejabberd 26.04 to 26.07](../../archive/26.07/upgrade.md)
 - [Upgrading from ejabberd 26.03 to 26.04](../../archive/26.04/upgrade.md)
