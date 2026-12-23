@@ -13569,7 +13569,7 @@ rejected for that recipient. The default value is <code>none</code>, which means
 that all recipients are subject to spam filtering verification.</p>
 </li>
 <li>
-<p>**allow_domains_file 🟠<code>*:</code>none | Path*<br />
+<p><strong>allow_domains_file</strong> 🟠: <code>none | Path</code><br />
 <span class="mdx-badge"><span class="mdx-badge__icon"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m21.41 11.58-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .59 1.42l9 9A2 2 0 0 0 13 22a2 2 0 0 0 1.41-.59l7-7A2 2 0 0 0 22 13a2 2 0 0 0-.59-1.42M13 20l-9-9V4h7l9 9M6.5 5A1.5 1.5 0 1 1 5 6.5 1.5 1.5 0 0 1 6.5 5"/></svg></span></span> <span class="mdx-badge__text">added in <a href="../../../archive/26.12/">26.12</a></span></span>
  Path to a file containing a
 list of domains to remove from list of blocked domains, one per line. If
@@ -13582,11 +13582,11 @@ if the file is available in the configuration directory. The default
 value is <code>none</code>.</p>
 </li>
 <li>
-<p>**cache_lifetime 🟠<code>*:</code>pos_integer() | infinity<em><br />
+<p><strong>cache_lifetime</strong> 🟠: <code>pos\_integer() | infinity</code><br />
 <span class="mdx-badge"><span class="mdx-badge__icon"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m21.41 11.58-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .59 1.42l9 9A2 2 0 0 0 13 22a2 2 0 0 0 1.41-.59l7-7A2 2 0 0 0 22 13a2 2 0 0 0-.59-1.42M13 20l-9-9V4h7l9 9M6.5 5A1.5 1.5 0 1 1 5 6.5 1.5 1.5 0 0 1 6.5 5"/></svg></span></span> <span class="mdx-badge__text">added in <a href="../../../archive/26.12/">26.12</a></span></span>
  Lifetime of cache entries for
 jids cache in seconds, i.e. how long entries are kept in cache before
-they expire. Default is <code>5</code>86400</em> (5 days).</p>
+they expire. Default is <code>432000</code> (5 days).</p>
 </li>
 <li>
 <p><strong>cache_size</strong>: <code>pos_integer() | infinity</code><br />
@@ -13605,7 +13605,7 @@ from ejabberd to any website found in any messages. Default is therefor
 <code>false</code>.</p>
 </li>
 <li>
-<p>**forward_reports 🟠<code>*:</code>boolean()*<br />
+<p><strong>forward_reports</strong> 🟠: <code>boolean()</code><br />
 <span class="mdx-badge"><span class="mdx-badge__icon"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m21.41 11.58-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .59 1.42l9 9A2 2 0 0 0 13 22a2 2 0 0 0 1.41-.59l7-7A2 2 0 0 0 22 13a2 2 0 0 0-.59-1.42M13 20l-9-9V4h7l9 9M6.5 5A1.5 1.5 0 1 1 5 6.5 1.5 1.5 0 0 1 6.5 5"/></svg></span></span> <span class="mdx-badge__text">added in <a href="../../../archive/26.12/">26.12</a></span></span>
  Whether to forward spam and
 abuse reports to the originating server, if allowed by reporter. Default
@@ -13619,7 +13619,7 @@ to forward spam and abuse reports to, if allowed by reporter. Default is
 <code>[]</code>.</p>
 </li>
 <li>
-<p>**rtbl_exports 🟠<code>*:</code>none | auto | [Export]*<br />
+<p><strong>rtbl_exports</strong> 🟠: <code>none | auto | \[Export\]</code><br />
 <span class="mdx-badge"><span class="mdx-badge__icon"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m21.41 11.58-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .59 1.42l9 9A2 2 0 0 0 13 22a2 2 0 0 0 1.41-.59l7-7A2 2 0 0 0 22 13a2 2 0 0 0-.59-1.42M13 20l-9-9V4h7l9 9M6.5 5A1.5 1.5 0 1 1 5 6.5 1.5 1.5 0 0 1 6.5 5"/></svg></span></span> <span class="mdx-badge__text">added in <a href="../../../archive/26.12/">26.12</a></span></span>
  If not <code>none</code> blocked items
 that have been added manually either by file or command will be exported
@@ -13645,7 +13645,7 @@ parenthesis (i.e. be a yaml string).</p>
 </span></code></pre></div>
 </li>
 <li>
-<p>**rtbl_multi_host_policy 🟠<code>*:</code>all | one*<br />
+<p><strong>rtbl_multi_host_policy</strong> 🟠: <code>all | one</code><br />
 <span class="mdx-badge"><span class="mdx-badge__icon"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m21.41 11.58-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .59 1.42l9 9A2 2 0 0 0 13 22a2 2 0 0 0 1.41-.59l7-7A2 2 0 0 0 22 13a2 2 0 0 0-.59-1.42M13 20l-9-9V4h7l9 9M6.5 5A1.5 1.5 0 1 1 5 6.5 1.5 1.5 0 0 1 6.5 5"/></svg></span></span> <span class="mdx-badge__text">added in <a href="../../../archive/26.12/">26.12</a></span></span>
  If there’s more than one RTBL
 service with the same node type configured, setting this to <code>all</code> will
@@ -13841,7 +13841,7 @@ Command</a>.</p>
 performed.</p>
 <p><strong>Available options:</strong></p>
 <ul>
-<li>**support_reporting 🟠<code>*:</code>boolean()*<br />
+<li><strong>support_reporting</strong> 🟠: <code>boolean()</code><br />
 <span class="mdx-badge"><span class="mdx-badge__icon"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m21.41 11.58-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .59 1.42l9 9A2 2 0 0 0 13 22a2 2 0 0 0 1.41-.59l7-7A2 2 0 0 0 22 13a2 2 0 0 0-.59-1.42M13 20l-9-9V4h7l9 9M6.5 5A1.5 1.5 0 1 1 5 6.5 1.5 1.5 0 0 1 6.5 5"/></svg></span></span> <span class="mdx-badge__text">added in <a href="../../../archive/26.12/">26.12</a></span></span>
  Whether to support sending
 SPAM and abuse reports alongside blocking command (XEP-0377). Default
@@ -15541,7 +15541,7 @@ this case it’s applied to the mod_muc options.</p>
 </span></code></pre></div>
 </li>
 <li>
-<p>**captcha_grace_period 🟠<code>*:</code>infinity | Seconds*<br />
+<p><strong>captcha_grace_period</strong> 🟠: <code>infinity | Seconds</code><br />
 <span class="mdx-badge"><span class="mdx-badge__icon"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m21.41 11.58-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .59 1.42l9 9A2 2 0 0 0 13 22a2 2 0 0 0 1.41-.59l7-7A2 2 0 0 0 22 13a2 2 0 0 0-.59-1.42M13 20l-9-9V4h7l9 9M6.5 5A1.5 1.5 0 1 1 5 6.5 1.5 1.5 0 0 1 6.5 5"/></svg></span></span> <span class="mdx-badge__text">added in <a href="../../../archive/26.12/">26.12</a></span></span>
  In a <em>captcha_protected</em>
 room, how long after a user solves the CAPTCHA the room will let that
