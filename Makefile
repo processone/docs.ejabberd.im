@@ -196,6 +196,8 @@ $(TOPLEVEL): $(TTOPLEVEL)
 	sed -i 's| \([2-9][0-9]\)\.\([0-9][0-9]\)| [\1.\2](../../archive/\1.\2/index.md)|g' $(TTOPLEVEL)
 	# Add search boost:
 	sed -i '1i---\nsearch:\n  boost: 1\n---\n' $(TTOPLEVEL)
+	# Move the change marker out of the option name bold wrapper, so the formatting below doesn't break on it:
+	sed -i 's/\*\*\([^*]*\) 🟠\*\*/**\1** 🟠/g' $(TTOPLEVEL)
 	# Convert *italic* into `verbatim`:
 	sed -i 's/\*\*\([\\_[:alnum:]]*\)\*\*: /OPTIONNAME\1OPTIONNAME: /g' $(TTOPLEVEL)
 	sed -i 's/\([^\*]\)\*\(["-{@\\[:alnum:]][[:alnum:][:blank:]\@\\()}:"|\|\.,-_]*\)\*\([^\*]\)/\1`\2`\3/g' $(TTOPLEVEL)
@@ -248,6 +250,8 @@ $(MODULES): $(TMODULES)
 	vim $(TMODULES) -c "set expandtab" -c "g/^\*\*Examples\*\*:\n\n.*\n\n.*\~\~\~ yaml\n.*/normal V}}}>" -c "wq"
 	# Add search boost:
 	sed -i '1i---\nsearch:\n  boost: 1\n---\n' $(TMODULES)
+	# Move the change marker out of the option name bold wrapper, so the formatting below doesn't break on it:
+	sed -i 's/\*\*\([^*]*\) 🟠\*\*/**\1** 🟠/g' $(TMODULES)
 	# Convert *italic* into `verbatim`:
 	sed -i 's/\*\*\([\\_[:alnum:]]*\)\*\*: /OPTIONNAME\1OPTIONNAME: /g' $(TMODULES)
 	sed -i 's/\([^\*]\)\*\(["-{@\\[:alnum:]][[:alnum:][:blank:]\@\\()[{}:"|\|\.,-_]*\)\*\([^\*]\)/\1`\2`\3/g' $(TMODULES)
