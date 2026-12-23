@@ -270,7 +270,7 @@ the rule returns `allow` for a given recipient, spam messages aren’t
 rejected for that recipient. The default value is `none`, which means
 that all recipients are subject to spam filtering verification.
 
-- **allow\_domains\_file 🟠`*: `none | Path*  
+- **allow\_domains\_file** 🟠: `none | Path`  
 <!-- md:version added in [26.12](../../archive/26.12/index.md) -->
  Path to a file containing a
 list of domains to remove from list of blocked domains, one per line. If
@@ -282,11 +282,11 @@ keyword](https://docs.ejabberd.im/admin/configuration/file-format/#predefined-ke
 if the file is available in the configuration directory. The default
 value is `none`.
 
-- **cache\_lifetime 🟠`*: `pos\_integer() | infinity*  
+- **cache\_lifetime** 🟠: `pos\_integer() | infinity`  
 <!-- md:version added in [26.12](../../archive/26.12/index.md) -->
  Lifetime of cache entries for
 jids cache in seconds, i.e. how long entries are kept in cache before
-they expire. Default is `5`86400* (5 days).
+they expire. Default is `432000` (5 days).
 
 - **cache\_size**: `pos_integer() | infinity`  
 Maximum number of JIDs that will be cached due to sending spam URLs. If
@@ -302,7 +302,7 @@ link shorteners so easily. Be aware this creates on outbound connection
 from ejabberd to any website found in any messages. Default is therefor
 `false`.
 
-- **forward\_reports 🟠`*: `boolean()*  
+- **forward\_reports** 🟠: `boolean()`  
 <!-- md:version added in [26.12](../../archive/26.12/index.md) -->
  Whether to forward spam and
 abuse reports to the originating server, if allowed by reporter. Default
@@ -314,7 +314,7 @@ is `true`
 to forward spam and abuse reports to, if allowed by reporter. Default is
 `[]`.
 
-- **rtbl\_exports 🟠`*: `none | auto | \[Export\]*  
+- **rtbl\_exports** 🟠: `none | auto | \[Export\]`  
 <!-- md:version added in [26.12](../../archive/26.12/index.md) -->
  If not `none` blocked items
 that have been added manually either by file or command will be exported
@@ -342,7 +342,7 @@ parenthesis (i.e. be a yaml string).
           muc_bans_node: some_other_pubsub_node
     ~~~
 
-- **rtbl\_multi\_host\_policy 🟠`*: `all | one*  
+- **rtbl\_multi\_host\_policy** 🟠: `all | one`  
 <!-- md:version added in [26.12](../../archive/26.12/index.md) -->
  If there’s more than one RTBL
 service with the same node type configured, setting this to `all` will
@@ -550,7 +550,7 @@ performed.
 
 __Available options:__
 
-- **support\_reporting 🟠`*: `boolean()*  
+- **support\_reporting** 🟠: `boolean()`  
 <!-- md:version added in [26.12](../../archive/26.12/index.md) -->
  Whether to support sending
 SPAM and abuse reports alongside blocking command (XEP-0377). Default
@@ -2252,7 +2252,7 @@ this case it’s applied to the mod\_muc options.
             name: "Service 2"
     ~~~
 
-- **captcha\_grace\_period 🟠`*: `infinity | Seconds*  
+- **captcha\_grace\_period** 🟠: `infinity | Seconds`  
 <!-- md:version added in [26.12](../../archive/26.12/index.md) -->
  In a *captcha\_protected*
 room, how long after a user solves the CAPTCHA the room will let that
